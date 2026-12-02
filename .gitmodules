@@ -1,0 +1,3 @@
+[submodule "Sources/CENet/enet"]
+	path = Sources/CENet/enet
+	url = https://github.com/lsalzman/enet.git

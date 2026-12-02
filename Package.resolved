@@ -1,0 +1,24 @@
+{
+  "originHash" : "1e39bf9d745cf2d7d55fc4fa78b0cd8145095eb840b12f50969e82c9c67853d3",
+  "pins" : [
+    {
+      "identity" : "magpie",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/taciozturk/magpie.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "41e58da8f723293bcfbc9b4bdd79b089ed9d5230"
+      }
+    },
+    {
+      "identity" : "magpiemath",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/taciozturk/magpieMath.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "e8f29d0172359f7501bbc4b5a0d803da9944e2fe"
+      }
+    }
+  ],
+  "version" : 3
+}
