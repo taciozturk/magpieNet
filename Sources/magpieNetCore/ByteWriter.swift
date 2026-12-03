@@ -53,7 +53,7 @@ public struct ByteWriter {
     }
 
     public mutating func writeBool(_ value: Bool) {
-        write(value ? 1 : 0)
+        writeInt8(value ? 1 : 0)
     }
 
     // little endian for ease of compatibility reasons
