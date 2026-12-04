@@ -56,6 +56,21 @@ public struct ByteWriter {
         writeInt8(value ? 1 : 0)
     }
 
+    public mutating func writeVarUInt(_ value: UInt64) {
+        var rest = value
+        // 0x80 = 0b10000000
+        // we split the value into 7 bit chuncks as per LEB128 encoding
+        // UInt8(truncatingIfNeeded: rest) keeps the lowest 8 bits and drops the rest.
+        // "| 0x80" oring to add 1 to the 8th bit
+        // rest >>= 7 right shifts and removes the first added chunk.
+        // remaining is below 128 so its top bit is 0 meaning last chunck
+        while rest >= 0x80 {
+			writeUInt8(UInt8(truncatingIfNeeded: rest) | 0x80)
+            rest >>= 7
+        }
+        writeUInt8(UInt8(rest))
+    }
+
     // little endian for ease of compatibility reasons
     private mutating func write<T: FixedWidthInteger>(_ value: T) {
         var little = value.littleEndian
