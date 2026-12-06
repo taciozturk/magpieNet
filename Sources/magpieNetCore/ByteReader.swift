@@ -9,6 +9,12 @@ public enum ByteReaderError: Error, Equatable {
     case outOfBounds
 }
 
+enum VarintError: Error, Equatable {
+    case overlong
+    case overflow
+    case outOfRange
+}
+
 public struct ByteReader {
     private let bytes: [UInt8]
     public private(set) var position: Int = 0
@@ -63,6 +69,35 @@ public struct ByteReader {
 
     public mutating func readBool() throws -> Bool {
         try readUInt8() != 0
+    }
+
+    mutating func readVarUInt() throws -> UInt64 {
+        var copy = self
+        var result: UInt64 = 0
+        for shift in stride(from: 0, to: 64, by: 7) {
+            let byte = try copy.readUInt8()
+            if shift == 63 && byte > 1 { throw VarintError.overflow }
+            result |= UInt64(byte & 0x7F) << shift
+            if byte & 0x80 == 0 {
+                if byte == 0 && shift > 0 { throw VarintError.overlong }
+                self = copy
+                return result
+            }
+        }
+        throw VarintError.overflow
+    }
+
+    mutating func readVarUInt(max: UInt64) throws -> UInt64 {
+        var copy = self
+        let value = try copy.readVarUInt()
+        guard value <= max else { throw VarintError.outOfRange }
+        self = copy
+        return value
+    }
+
+    mutating func readVarInt() throws -> Int64 {
+        let raw = try readVarUInt()
+        return Int64(bitPattern: (raw >> 1) ^ (0 &- (raw & 1)))
     }
 
     // for each byte index i:
