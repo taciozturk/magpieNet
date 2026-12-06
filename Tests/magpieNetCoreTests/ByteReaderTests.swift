@@ -135,4 +135,33 @@ struct ByteReaderTests {
         #expect(try r.readBool() == true)
         #expect(r.isAtEnd)
     }
+
+    @Test(arguments: [0, 1, 127, 128, 16_383, 16_384, UInt64(UInt32.max), .max] as [UInt64])
+    func unsignedRoundTrip(value: UInt64) throws {
+        var writer = ByteWriter()
+        writer.writeVarUInt(value)
+        var reader = ByteReader(writer.bytes)
+        #expect(try reader.readVarUInt() == value)
+    }
+
+    @Test(arguments: [0, -1, 1, -64, 64, .min, .max] as [Int64])
+    func signedRoundTrip(value: Int64) throws {
+        var writer = ByteWriter()
+        writer.writeVarInt(value)
+        var reader = ByteReader(writer.bytes)
+        #expect(try reader.readVarInt() == value)
+    }
+
+    @Test(arguments: [
+        [0x80, 0x00],                                   // overlong zero
+        [0xFF, 0x00],                                   // overlong 127
+        Array(repeating: 0xFF, count: 9) + [0x02],      // exceeds 64 bits
+        Array(repeating: 0x80, count: 10) + [0x00],     // 11 bytes
+        [],                                             // empty
+        [0x80],                                         // truncated
+    ] as [[UInt8]])
+    func rejectsBadInput(bytes: [UInt8]) {
+        var reader = ByteReader(bytes)
+        #expect(throws: (any Error).self) { try reader.readVarUInt() }
+    }
 }
